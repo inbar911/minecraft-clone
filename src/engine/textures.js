@@ -159,3 +159,102 @@ export function tileIcon(name, size = 32) {
   ctx.drawImage(atlas, col * TILE, row * TILE, TILE, TILE, 0, 0, size, size);
   return c.toDataURL();
 }
+
+// --- Item icons (procedural; not part of world atlas) ---
+const _itemIconCache = new Map();
+
+function px(ctx, x, y, color) { ctx.fillStyle = color; ctx.fillRect(x, y, 1, 1); }
+
+function drawSwordIcon(ctx, blade, hilt) {
+  // Draws a sword on a 16x16 grid pointing top-left, hilt bottom-right.
+  // Blade: 11 px diagonal. Hilt cross at bottom.
+  const dark = '#222';
+  // background transparent (do nothing)
+  // Blade outline + fill
+  for (let i = 0; i < 11; i++) {
+    const x = 1 + i, y = 14 - i; // diagonal from (1,14) to (11,4)
+    px(ctx, x, y, blade);
+    if (y - 1 >= 0) px(ctx, x, y - 1, blade);
+    if (x + 1 < 16) px(ctx, x + 1, y, blade);
+    // outline
+    if (y + 1 < 16) px(ctx, x, y + 1, dark);
+    if (x - 1 >= 0) px(ctx, x - 1, y, dark);
+  }
+  // Tip
+  px(ctx, 1, 4, blade); px(ctx, 0, 4, dark); px(ctx, 1, 3, dark);
+  // Hilt guard at bottom (cross, perpendicular to blade)
+  for (let i = 0; i < 4; i++) {
+    px(ctx, 12 - i, 11 + i, hilt);
+    px(ctx, 13 - i, 12 + i, hilt);
+  }
+  // Pommel
+  px(ctx, 13, 14, hilt); px(ctx, 14, 14, hilt); px(ctx, 14, 15, dark); px(ctx, 13, 15, dark);
+}
+
+function drawPickaxeIcon(ctx, head, handle) {
+  // 16x16 pickaxe: triangular head at top, diagonal handle.
+  const dark = '#222';
+  // Head: horizontal bar near top
+  for (let i = 2; i < 13; i++) px(ctx, i, 4, head);
+  for (let i = 4; i < 11; i++) px(ctx, i, 3, head);
+  px(ctx, 1, 5, head); px(ctx, 13, 5, head);
+  px(ctx, 2, 5, head); px(ctx, 12, 5, head);
+  // outline
+  for (let i = 1; i < 14; i++) {
+    if (i < 2 || i > 12) px(ctx, i, 4, dark);
+    if (i < 4 || i > 10) px(ctx, i, 3, dark);
+  }
+  // Handle diagonal from center down-right
+  for (let i = 0; i < 10; i++) {
+    px(ctx, 7 + Math.floor(i / 2), 5 + i, handle);
+    px(ctx, 8 + Math.floor(i / 2), 5 + i, handle);
+  }
+}
+
+function drawStickIcon(ctx) {
+  const wood = '#8c6433';
+  const dark = '#5a3f25';
+  for (let i = 0; i < 12; i++) {
+    px(ctx, 5 + Math.floor(i / 2), 14 - i, wood);
+    px(ctx, 6 + Math.floor(i / 2), 14 - i, wood);
+    px(ctx, 4 + Math.floor(i / 2), 14 - i, dark);
+    px(ctx, 7 + Math.floor(i / 2), 14 - i, dark);
+  }
+}
+
+function makeItemCanvas(drawFn, size) {
+  const c = document.createElement('canvas');
+  c.width = c.height = TILE;
+  const ctx = c.getContext('2d');
+  ctx.imageSmoothingEnabled = false;
+  drawFn(ctx);
+  // upscale
+  const big = document.createElement('canvas');
+  big.width = big.height = size;
+  const bctx = big.getContext('2d');
+  bctx.imageSmoothingEnabled = false;
+  bctx.drawImage(c, 0, 0, TILE, TILE, 0, 0, size, size);
+  return big.toDataURL();
+}
+
+export function itemIcon(name, size = 32) {
+  const key = name + '@' + size;
+  if (_itemIconCache.has(key)) return _itemIconCache.get(key);
+  let url;
+  switch (name) {
+    case 'wood_sword':
+      url = makeItemCanvas((ctx) => drawSwordIcon(ctx, '#d8b173', '#5a3f25'), size); break;
+    case 'stone_sword':
+      url = makeItemCanvas((ctx) => drawSwordIcon(ctx, '#bdbdbd', '#5a3f25'), size); break;
+    case 'wood_pickaxe':
+      url = makeItemCanvas((ctx) => drawPickaxeIcon(ctx, '#d8b173', '#7a5a36'), size); break;
+    case 'stone_pickaxe':
+      url = makeItemCanvas((ctx) => drawPickaxeIcon(ctx, '#bdbdbd', '#7a5a36'), size); break;
+    case 'stick':
+      url = makeItemCanvas(drawStickIcon, size); break;
+    default:
+      url = null;
+  }
+  if (url) _itemIconCache.set(key, url);
+  return url;
+}

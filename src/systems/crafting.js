@@ -1,7 +1,7 @@
 import { BLOCK } from '../engine/blocks.js';
 
-// Recipes use a 3x3 pattern grid: array of 3 rows, each with 3 ids (0=empty/air).
-// 'shaped' recipes match position (with trimming around empty rows/cols).
+// Recipes use a 3x3 pattern grid; trimmed before matching so position-independent.
+// Use 0 for empty cells.
 export const RECIPES = [
   {
     name: 'planks_from_wood',
@@ -13,6 +13,15 @@ export const RECIPES = [
     output: { id: BLOCK.PLANKS, count: 4 }
   },
   {
+    name: 'sticks_from_planks',
+    shape: [
+      [0, 0, 0],
+      [0, BLOCK.PLANKS, 0],
+      [0, BLOCK.PLANKS, 0]
+    ],
+    output: { id: BLOCK.STICK, count: 4 }
+  },
+  {
     name: 'crafting_table',
     shape: [
       [0, 0, 0],
@@ -20,6 +29,42 @@ export const RECIPES = [
       [BLOCK.PLANKS, BLOCK.PLANKS, 0]
     ],
     output: { id: BLOCK.CRAFTING_TABLE, count: 1 }
+  },
+  {
+    name: 'wood_sword',
+    shape: [
+      [0, BLOCK.PLANKS, 0],
+      [0, BLOCK.PLANKS, 0],
+      [0, BLOCK.STICK,  0]
+    ],
+    output: { id: BLOCK.WOOD_SWORD, count: 1 }
+  },
+  {
+    name: 'stone_sword',
+    shape: [
+      [0, BLOCK.STONE,  0],
+      [0, BLOCK.STONE,  0],
+      [0, BLOCK.STICK,  0]
+    ],
+    output: { id: BLOCK.STONE_SWORD, count: 1 }
+  },
+  {
+    name: 'wood_pickaxe',
+    shape: [
+      [BLOCK.PLANKS, BLOCK.PLANKS, BLOCK.PLANKS],
+      [0,            BLOCK.STICK,  0],
+      [0,            BLOCK.STICK,  0]
+    ],
+    output: { id: BLOCK.WOOD_PICKAXE, count: 1 }
+  },
+  {
+    name: 'stone_pickaxe',
+    shape: [
+      [BLOCK.STONE, BLOCK.STONE, BLOCK.STONE],
+      [0,           BLOCK.STICK, 0],
+      [0,           BLOCK.STICK, 0]
+    ],
+    output: { id: BLOCK.STONE_PICKAXE, count: 1 }
   }
 ];
 
