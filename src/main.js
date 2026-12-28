@@ -212,7 +212,8 @@ let fpsAcc = 0, fpsCount = 0, fpsT = 0;
 let displayFps = 60;
 
 function loop(now) {
-  const rawDt = (now - prev) / 1000;
+  // The first frame can be stamped before `prev`; a negative step drops the player through the ground.
+  const rawDt = Math.max(0, now - prev) / 1000;
   prev = now;
   const dt = Math.min(0.05, rawDt);
 
